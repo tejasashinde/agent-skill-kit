@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/study-planner/plan-schema-3.0.0.json",
+  "title": "Adaptive study plan",
+  "description": "Canonical structured representation for study-planner version 3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "planId", "revision", "subject", "learningObjectives", "learnerBaseline", "assumptions", "constraints", "capacity", "topics", "phases", "sessions", "assessments", "milestones", "resources", "progress", "revisionHistory", "feasibilityWarnings", "scopeExclusions"],
+  "properties": {
+    "schemaVersion": {"type": "string", "const": "3.0.0"},
+    "planId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,99}$"},
+    "revision": {"type": "integer", "minimum": 1},
+    "previousRevision": {"type": ["string", "null"]},
+    "subject": {"type": "string", "minLength": 1, "maxLength": 200},
+    "learningObjectives": {"type": "array", "items": {"$ref": "#/$defs/objective"}},
+    "learnerBaseline": {"$ref": "#/$defs/baseline"},
+    "assumptions": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "constraints": {"$ref": "#/$defs/constraints"},
+    "startDate": {"type": ["string", "null"], "format": "date"},
+    "deadline": {"type": ["string", "null"], "format": "date"},
+    "capacity": {"$ref": "#/$defs/capacity"},
+    "topics": {"type": "array", "items": {"$ref": "#/$defs/topic"}},
+    "phases": {"type": "array", "items": {"$ref": "#/$defs/phase"}},
+    "sessions": {"type": "array", "items": {"$ref": "#/$defs/session"}},
+    "assessments": {"type": "array", "items": {"$ref": "#/$defs/assessment"}},
+    "milestones": {"type": "array", "items": {"$ref": "#/$defs/milestone"}},
+    "resources": {"type": "array", "items": {"$ref": "#/$defs/resource"}},
+    "resourceCoverage": {"$ref": "#/$defs/resourceCoverage"},
+    "progress": {"type": "array", "items": {"$ref": "#/$defs/progress"}},
+    "revisionHistory": {"type": "array", "items": {"$ref": "#/$defs/revisionEntry"}},
+    "feasibilityWarnings": {"type": "array", "items": {"type": "string"}},
+    "scopeExclusions": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,99}$"},
+    "dateOrNull": {"type": ["string", "null"], "format": "date"},
+    "minutes": {"type": "integer", "minimum": 0},
+    "objective": {
+      "type": "object", "additionalProperties": false,
+      "required": ["objectiveId", "statement", "priority", "successEvidence"],
+      "properties": {
+        "objectiveId": {"$ref": "#/$defs/id"},
+        "statement": {"type": "string", "minLength": 1},
+        "priority": {"type": "string", "enum": ["essential", "important", "optional"]},
+        "successEvidence": {"type": "string", "minLength": 1},
+        "estimatedMinutes": {"$ref": "#/$defs/minutes"}
+      }
+    },
+    "baseline": {
+      "type": "object", "additionalProperties": false,
+      "required": ["proficiency", "evidence", "diagnosticRequired"],
+      "properties": {
+        "proficiency": {"type": ["string", "null"]},
+        "evidence": {"type": "string"},
+        "diagnosticRequired": {"type": "boolean"}
+      }
+    },
+    "constraints": {
+      "type": "object", "additionalProperties": false,
+      "required": ["availableStudyDays", "availableMinutesPerDay", "excludedDates", "reviewFraction", "recoveryFraction"],
+      "properties": {
+        "availableStudyDays": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 7}, "uniqueItems": true},
+        "availableMinutesPerDay": {"type": "integer", "minimum": 0},
+        "dailyAvailability": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "excludedDates": {"type": "array", "items": {"type": "string", "format": "date"}, "uniqueItems": true},
+        "reviewFraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "recoveryFraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "budget": {"type": ["string", "null"]},
+        "accessibility": {"type": ["string", "null"]},
+        "preferredResources": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "capacity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["availableStudyDays", "grossMinutes", "reviewMinutes", "recoveryMinutes", "netMinutes", "completedMinutes", "remainingMinutes"],
+      "properties": {
+        "availableStudyDays": {"type": "integer", "minimum": 0},
+        "grossMinutes": {"$ref": "#/$defs/minutes"},
+        "reviewMinutes": {"$ref": "#/$defs/minutes"},
+        "recoveryMinutes": {"$ref": "#/$defs/minutes"},
+        "netMinutes": {"$ref": "#/$defs/minutes"},
+        "completedMinutes": {"$ref": "#/$defs/minutes"},
+        "remainingMinutes": {"$ref": "#/$defs/minutes"},
+        "weeklyMinutes": {"type": "object", "additionalProperties": {"$ref": "#/$defs/minutes"}},
+        "roundingNote": {"type": "string"}
+      }
+    },
+    "topic": {
+      "type": "object", "additionalProperties": false,
+      "required": ["topicId", "name", "objectiveIds", "prerequisiteTopicIds"],
+      "properties": {
+        "topicId": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1},
+        "objectiveIds": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true},
+        "prerequisiteTopicIds": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true}
+      }
+    },
+    "phase": {
+      "type": "object", "additionalProperties": false,
+      "required": ["phaseId", "name", "objectiveIds", "plannedMinutes"],
+      "properties": {
+        "phaseId": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1},
+        "objectiveIds": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true},
+        "plannedMinutes": {"$ref": "#/$defs/minutes"},
+        "startDate": {"$ref": "#/$defs/dateOrNull"},
+        "endDate": {"$ref": "#/$defs/dateOrNull"}
+      }
+    },
+    "activity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["activityId", "type", "instruction", "why", "minutes", "deliverable"],
+      "properties": {
+        "activityId": {"$ref": "#/$defs/id"},
+        "type": {"type": "string", "enum": ["new_material", "guided_practice", "independent_practice", "retrieval", "assessment", "revision", "recovery"]},
+        "instruction": {"type": "string", "minLength": 1},
+        "why": {"type": "string", "minLength": 1},
+        "minutes": {"$ref": "#/$defs/minutes"},
+        "deliverable": {"type": "string", "minLength": 1}
+      }
+    },
+    "session": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sessionId", "phaseId", "topicId", "objectiveIds", "plannedMinutes", "actualMinutes", "status", "masteryStatus", "scheduledDate", "activities", "deliverable", "completionCriterion", "resourceIds", "assessmentIds"],
+      "properties": {
+        "sessionId": {"$ref": "#/$defs/id"},
+        "phaseId": {"$ref": "#/$defs/id"},
+        "topicId": {"$ref": "#/$defs/id"},
+        "objectiveIds": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 1, "uniqueItems": true},
+        "plannedMinutes": {"$ref": "#/$defs/minutes"},
+        "actualMinutes": {"type": ["integer", "null"], "minimum": 0},
+        "status": {"type": "string", "enum": ["planned", "in_progress", "complete", "skipped", "missed", "needs_review"]},
+        "masteryStatus": {"type": "string", "enum": ["not_started", "introduced", "practicing", "developing", "proficient", "demonstrated_mastery"]},
+        "scheduledDate": {"$ref": "#/$defs/dateOrNull"},
+        "activities": {"type": "array", "items": {"$ref": "#/$defs/activity"}, "minItems": 1},
+        "sessionVariants": {"type": "array", "items": {"$ref": "#/$defs/sessionVariant"}, "maxItems": 3},
+        "selectedVariant": {"type": ["string", "null"]},
+        "deliverable": {"type": "string", "minLength": 1},
+        "completionCriterion": {"type": "string", "minLength": 1},
+        "resourceIds": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 1, "uniqueItems": true},
+        "assessmentIds": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true}
+      }
+    },
+    "sessionVariant": {
+      "type": "object", "additionalProperties": false,
+      "required": ["variantId", "mode", "plannedMinutes", "instruction", "why", "deliverable", "completionCriterion"],
+      "properties": {
+        "variantId": {"$ref": "#/$defs/id"},
+        "mode": {"type": "string", "enum": ["full", "compressed", "recovery"]},
+        "plannedMinutes": {"$ref": "#/$defs/minutes"},
+        "instruction": {"type": "string", "minLength": 1},
+        "why": {"type": "string", "minLength": 1},
+        "deliverable": {"type": "string", "minLength": 1},
+        "completionCriterion": {"type": "string", "minLength": 1}
+      }
+    },
+    "assessment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["assessmentId", "objectiveIds", "type", "method", "successCriteria", "evidenceRequired", "estimatedMinutes", "followUpAction"],
+      "properties": {
+        "assessmentId": {"$ref": "#/$defs/id"},
+        "objectiveIds": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 1, "uniqueItems": true},
+        "type": {"type": "string", "enum": ["diagnostic", "formative", "milestone", "cumulative", "final", "self_assessment"]},
+        "method": {"type": "string", "minLength": 1},
+        "successCriteria": {"type": "string", "minLength": 1},
+        "evidenceRequired": {"type": "string", "minLength": 1},
+        "estimatedMinutes": {"$ref": "#/$defs/minutes"},
+        "followUpAction": {"type": "string", "minLength": 1}
+      }
+    },
+    "milestone": {
+      "type": "object", "additionalProperties": false,
+      "required": ["milestoneId", "name", "objectiveIds", "assessmentIds", "targetDate", "evidence", "successCriterion"],
+      "properties": {
+        "milestoneId": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1},
+        "objectiveIds": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 1, "uniqueItems": true},
+        "assessmentIds": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 1, "uniqueItems": true},
+        "targetDate": {"$ref": "#/$defs/dateOrNull"},
+        "evidence": {"type": "string", "minLength": 1},
+        "successCriterion": {"type": "string", "minLength": 1}
+      }
+    },
+    "resource": {
+      "type": "object", "additionalProperties": false,
+      "required": ["resourceId", "label", "kind", "purpose", "verification", "estimatedMinutes"],
+      "properties": {
+        "resourceId": {"$ref": "#/$defs/id"},
+        "label": {"type": "string", "minLength": 1},
+        "kind": {"type": "string", "enum": ["user_supplied", "verified_external", "unverified_suggestion", "generic_category", "not_found"]},
+        "availability": {"type": "string", "enum": ["available", "not_found", "needs_verification"]},
+        "access": {"type": "string", "enum": ["free", "free_with_account", "paid", "unknown"]},
+        "sourcePriority": {"type": "string", "enum": ["youtube", "free_video", "free_source", "user_supplied", "not_found"]},
+        "mediaType": {"type": "string", "enum": ["video", "book", "article", "documentation", "course_lesson", "paper", "practice", "other"]},
+        "creator": {"type": ["string", "null"]},
+        "platform": {"type": ["string", "null"]},
+        "locator": {"type": ["string", "null"]},
+        "topicIds": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true},
+        "selectionNote": {"type": ["string", "null"]},
+        "purpose": {"type": "string", "minLength": 1},
+        "url": {"type": ["string", "null"], "format": "uri"},
+        "verification": {"type": "string", "minLength": 1},
+        "missingReason": {"type": ["string", "null"]},
+        "friendlyNotice": {"type": ["string", "null"]},
+        "nextAction": {"type": ["string", "null"]},
+        "estimatedMinutes": {"$ref": "#/$defs/minutes"}
+      }
+    },
+    "resourceCoverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "uncoveredTopicIds", "message", "nextAction"],
+      "properties": {
+        "status": {"type": "string", "enum": ["complete", "resource-incomplete"]},
+        "uncoveredTopicIds": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true},
+        "message": {"type": "string", "minLength": 1},
+        "nextAction": {"type": "string", "minLength": 1}
+      }
+    },
+    "progress": {
+      "type": "object", "additionalProperties": false,
+      "required": ["progressId", "sessionId", "status", "masteryStatus", "actualMinutes", "evidence", "recordedDate"],
+      "properties": {
+        "progressId": {"$ref": "#/$defs/id"},
+        "sessionId": {"$ref": "#/$defs/id"},
+        "status": {"type": "string", "enum": ["planned", "in_progress", "complete", "skipped", "missed", "needs_review"]},
+        "masteryStatus": {"type": "string", "enum": ["not_started", "introduced", "practicing", "developing", "proficient", "demonstrated_mastery"]},
+        "actualMinutes": {"type": ["integer", "null"], "minimum": 0},
+        "selectedVariant": {"type": ["string", "null"]},
+        "evidence": {"type": "string"},
+        "recordedDate": {"$ref": "#/$defs/dateOrNull"}
+      }
+    },
+    "revisionEntry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["revision", "date", "summary"],
+      "properties": {"revision": {"type": "integer", "minimum": 1}, "date": {"type": "string", "format": "date"}, "summary": {"type": "string", "minLength": 1}}
+    }
+  }
+}

@@ -1,0 +1,2778 @@
+{
+  "schemaVersion": "3.0.0",
+  "planId": "ai-agents-1-month",
+  "revision": 1,
+  "previousRevision": null,
+  "subject": "AI agents",
+  "learningObjectives": [
+    {
+      "objectiveId": "O1",
+      "statement": "Explain the architecture of an AI agent, including model, tools, state, observations, and termination.",
+      "priority": "essential",
+      "successEvidence": "Draw and verbally explain an agent loop, then trace a working example."
+    },
+    {
+      "objectiveId": "O2",
+      "statement": "Implement model interaction with clear prompts, JSON data, and structured response contracts.",
+      "priority": "essential",
+      "successEvidence": "Produce valid, inspectable outputs for at least 3 of 4 test inputs."
+    },
+    {
+      "objectiveId": "O3",
+      "statement": "Define, select, execute, and validate tools inside a bounded agent loop.",
+      "priority": "essential",
+      "successEvidence": "Correctly route at least 6 scenarios and handle one tool failure without an unbounded loop."
+    },
+    {
+      "objectiveId": "O4",
+      "statement": "Manage explicit state, planning, routing, retrieval, and limited memory.",
+      "priority": "essential",
+      "successEvidence": "Build an agent that preserves state, retrieves evidence, and distinguishes session context from persistent memory."
+    },
+    {
+      "objectiveId": "O5",
+      "statement": "Apply practical safety controls for prompt injection, invalid inputs, sensitive data, and high-impact actions.",
+      "priority": "important",
+      "successEvidence": "Run a documented misuse set and show that risky cases are blocked, constrained, or escalated."
+    },
+    {
+      "objectiveId": "O6",
+      "statement": "Evaluate and document a small end-to-end AI agent using repeatable acceptance tests.",
+      "priority": "essential",
+      "successEvidence": "Demonstrate the capstone, report test results, and explain one failure and its correction."
+    }
+  ],
+  "learnerBaseline": {
+    "proficiency": "Beginner baseline",
+    "evidence": "No prior evidence was supplied; Day 1 includes a diagnostic.",
+    "diagnosticRequired": true
+  },
+  "assumptions": [
+    "The learner can read basic Python or will use Week 1 to close the syntax gap.",
+    "The learner studies 90 minutes on Monday through Friday for four weeks.",
+    "The learner can use a current LLM API or a deterministic mock while practicing architecture.",
+    "The start date is assumed to be Monday 2026-12-07 because no calendar start date was supplied.",
+    "Official documentation is used as the primary material because these lessons are reference-heavy and practice-first; video is not required as the main source."
+  ],
+  "constraints": {
+    "availableStudyDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "availableMinutesPerDay": 90,
+    "dailyAvailability": {},
+    "excludedDates": [],
+    "reviewFraction": 0.1,
+    "recoveryFraction": 0.05,
+    "budget": null,
+    "accessibility": null,
+    "preferredResources": [
+      "Official documentation",
+      "Small runnable examples",
+      "Practice-first exercises"
+    ]
+  },
+  "startDate": "2026-12-07",
+  "deadline": "2027-01-01",
+  "capacity": {
+    "availableStudyDays": 20,
+    "grossMinutes": 1800,
+    "reviewMinutes": 180,
+    "recoveryMinutes": 90,
+    "netMinutes": 1530,
+    "completedMinutes": 0,
+    "remainingMinutes": 1530,
+    "weeklyMinutes": {
+      "2026-12": 1710,
+      "2027-01": 90
+    },
+    "roundingNote": "Review and recovery are allocated inside gross capacity and are not extra study time."
+  },
+  "topics": [
+    {
+      "topicId": "T01",
+      "name": "Python and agent mental models",
+      "objectiveIds": [
+        "O1",
+        "O2"
+      ],
+      "prerequisiteTopicIds": []
+    },
+    {
+      "topicId": "T02",
+      "name": "Model interaction and prompt contracts",
+      "objectiveIds": [
+        "O2"
+      ],
+      "prerequisiteTopicIds": [
+        "T01"
+      ]
+    },
+    {
+      "topicId": "T03",
+      "name": "Tool definitions and bounded loops",
+      "objectiveIds": [
+        "O1",
+        "O3"
+      ],
+      "prerequisiteTopicIds": [
+        "T02"
+      ]
+    },
+    {
+      "topicId": "T04",
+      "name": "State, planning, and routing",
+      "objectiveIds": [
+        "O3",
+        "O4"
+      ],
+      "prerequisiteTopicIds": [
+        "T03"
+      ]
+    },
+    {
+      "topicId": "T05",
+      "name": "Structured outputs and validation",
+      "objectiveIds": [
+        "O2",
+        "O3"
+      ],
+      "prerequisiteTopicIds": [
+        "T02",
+        "T03"
+      ]
+    },
+    {
+      "topicId": "T06",
+      "name": "Retrieval and grounded responses",
+      "objectiveIds": [
+        "O4"
+      ],
+      "prerequisiteTopicIds": [
+        "T04"
+      ]
+    },
+    {
+      "topicId": "T07",
+      "name": "Memory and guardrails",
+      "objectiveIds": [
+        "O4",
+        "O5"
+      ],
+      "prerequisiteTopicIds": [
+        "T04",
+        "T06"
+      ]
+    },
+    {
+      "topicId": "T08",
+      "name": "Evaluation and observability",
+      "objectiveIds": [
+        "O6"
+      ],
+      "prerequisiteTopicIds": [
+        "T05",
+        "T06",
+        "T07"
+      ]
+    },
+    {
+      "topicId": "T09",
+      "name": "Capstone design",
+      "objectiveIds": [
+        "O6"
+      ],
+      "prerequisiteTopicIds": [
+        "T08"
+      ]
+    },
+    {
+      "topicId": "T10",
+      "name": "Capstone implementation and demonstration",
+      "objectiveIds": [
+        "O3",
+        "O4",
+        "O5",
+        "O6"
+      ],
+      "prerequisiteTopicIds": [
+        "T09"
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "phaseId": "P1",
+      "name": "Week 1 Foundations and tool use",
+      "objectiveIds": [
+        "O1",
+        "O2",
+        "O3"
+      ],
+      "plannedMinutes": 450,
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-11"
+    },
+    {
+      "phaseId": "P2",
+      "name": "Week 2 Orchestration and reliability",
+      "objectiveIds": [
+        "O2",
+        "O3",
+        "O4"
+      ],
+      "plannedMinutes": 450,
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-18"
+    },
+    {
+      "phaseId": "P3",
+      "name": "Week 3 Knowledge and safety",
+      "objectiveIds": [
+        "O4",
+        "O5"
+      ],
+      "plannedMinutes": 450,
+      "startDate": "2026-12-21",
+      "endDate": "2026-12-25"
+    },
+    {
+      "phaseId": "P4",
+      "name": "Week 4 Evaluation and capstone",
+      "objectiveIds": [
+        "O3",
+        "O4",
+        "O5",
+        "O6"
+      ],
+      "plannedMinutes": 450,
+      "startDate": "2026-12-28",
+      "endDate": "2027-01-01"
+    }
+  ],
+  "sessions": [
+    {
+      "sessionId": "S01",
+      "phaseId": "P1",
+      "topicId": "T01",
+      "objectiveIds": [
+        "O1",
+        "O2"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-07",
+      "activities": [
+        {
+          "activityId": "S01_01",
+          "type": "assessment",
+          "instruction": "Complete a short diagnostic: define chatbot, workflow, agent, tool, state, and termination from memory.",
+          "why": "Establish a baseline before sequencing new material.",
+          "minutes": 15,
+          "deliverable": "Diagnostic answers and a list of unknowns."
+        },
+        {
+          "activityId": "S01_02",
+          "type": "new_material",
+          "instruction": "Read the selected Python tutorial sections and sketch the model-tool-observation loop.",
+          "why": "Build a shared vocabulary and remove hidden prerequisites.",
+          "minutes": 20,
+          "deliverable": "One-page concept map."
+        },
+        {
+          "activityId": "S01_03",
+          "type": "guided_practice",
+          "instruction": "Run and modify a small Python script that accepts input and prints a structured result.",
+          "why": "Connect the mental model to executable behavior.",
+          "minutes": 35,
+          "deliverable": "Modified runnable script."
+        },
+        {
+          "activityId": "S01_04",
+          "type": "retrieval",
+          "instruction": "Close the reference and explain the loop aloud using five key terms.",
+          "why": "Test recall rather than recognition.",
+          "minutes": 10,
+          "deliverable": "Five-term teach-back."
+        },
+        {
+          "activityId": "S01_05",
+          "type": "revision",
+          "instruction": "Record errors, environment issues, and the next prerequisite to revisit.",
+          "why": "Create an explicit adaptation signal.",
+          "minutes": 10,
+          "deliverable": "Baseline and error log entry."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S01_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Concept map, diagnostic answers, and runnable script.",
+          "completionCriterion": "Define an agent loop and run or modify a basic script."
+        },
+        {
+          "variantId": "S01_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Concept map, diagnostic answers, and runnable script.",
+          "completionCriterion": "Produce minimal evidence for: Define an agent loop and run or modify a basic script."
+        },
+        {
+          "variantId": "S01_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Concept map, diagnostic answers, and runnable script.",
+      "completionCriterion": "Define an agent loop and run or modify a basic script.",
+      "resourceIds": [
+        "R01"
+      ],
+      "assessmentIds": [
+        "A01"
+      ]
+    },
+    {
+      "sessionId": "S02",
+      "phaseId": "P1",
+      "topicId": "T02",
+      "objectiveIds": [
+        "O2"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-08",
+      "activities": [
+        {
+          "activityId": "S02_01",
+          "type": "retrieval",
+          "instruction": "Recall the agent loop and review JSON objects, arrays, and serialization.",
+          "why": "Make structured data available before model integration.",
+          "minutes": 15,
+          "deliverable": "Recall answers."
+        },
+        {
+          "activityId": "S02_02",
+          "type": "new_material",
+          "instruction": "Study prompt roles, task boundaries, and input/output contracts.",
+          "why": "Reduce ambiguous model behavior.",
+          "minutes": 20,
+          "deliverable": "Prompt contract draft."
+        },
+        {
+          "activityId": "S02_03",
+          "type": "guided_practice",
+          "instruction": "Implement a model-call adapter or a deterministic mock with JSON input and output.",
+          "why": "Practice the interface without hiding the application boundary.",
+          "minutes": 40,
+          "deliverable": "Model adapter or mock."
+        },
+        {
+          "activityId": "S02_04",
+          "type": "assessment",
+          "instruction": "Run four test inputs and inspect validity, missing fields, and failure messages.",
+          "why": "Collect evidence of reliability.",
+          "minutes": 15,
+          "deliverable": "Four-case test record."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S02_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Model adapter with a prompt contract and four test cases.",
+          "completionCriterion": "At least 3 of 4 outputs satisfy the declared contract."
+        },
+        {
+          "variantId": "S02_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Model adapter with a prompt contract and four test cases.",
+          "completionCriterion": "Produce minimal evidence for: At least 3 of 4 outputs satisfy the declared contract."
+        },
+        {
+          "variantId": "S02_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Model adapter with a prompt contract and four test cases.",
+      "completionCriterion": "At least 3 of 4 outputs satisfy the declared contract.",
+      "resourceIds": [
+        "R02"
+      ],
+      "assessmentIds": [
+        "A02"
+      ]
+    },
+    {
+      "sessionId": "S03",
+      "phaseId": "P1",
+      "topicId": "T03",
+      "objectiveIds": [
+        "O1",
+        "O3"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-09",
+      "activities": [
+        {
+          "activityId": "S03_01",
+          "type": "retrieval",
+          "instruction": "Recall the model contract and identify where a tool schema belongs.",
+          "why": "Connect structured outputs to tool selection.",
+          "minutes": 15,
+          "deliverable": "Short retrieval answers."
+        },
+        {
+          "activityId": "S03_02",
+          "type": "new_material",
+          "instruction": "Study tool names, descriptions, parameters, and returned results.",
+          "why": "Define a safe capability boundary.",
+          "minutes": 20,
+          "deliverable": "Two tool schemas."
+        },
+        {
+          "activityId": "S03_03",
+          "type": "guided_practice",
+          "instruction": "Implement calculator and local-file lookup tools with input validation.",
+          "why": "Make tool execution observable and testable.",
+          "minutes": 40,
+          "deliverable": "Two local tools."
+        },
+        {
+          "activityId": "S03_04",
+          "type": "assessment",
+          "instruction": "Test five scenarios and record the selected tool and result.",
+          "why": "Measure tool selection rather than assume it.",
+          "minutes": 15,
+          "deliverable": "Tool selection table."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S03_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Two validated local tools and a selection table.",
+          "completionCriterion": "The correct tool is selected in at least 4 of 5 scenarios."
+        },
+        {
+          "variantId": "S03_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Two validated local tools and a selection table.",
+          "completionCriterion": "Produce minimal evidence for: The correct tool is selected in at least 4 of 5 scenarios."
+        },
+        {
+          "variantId": "S03_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Two validated local tools and a selection table.",
+      "completionCriterion": "The correct tool is selected in at least 4 of 5 scenarios.",
+      "resourceIds": [
+        "R04"
+      ],
+      "assessmentIds": [
+        "A03"
+      ]
+    },
+    {
+      "sessionId": "S04",
+      "phaseId": "P1",
+      "topicId": "T03",
+      "objectiveIds": [
+        "O1",
+        "O3"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-10",
+      "activities": [
+        {
+          "activityId": "S04_01",
+          "type": "retrieval",
+          "instruction": "Reconstruct the tool-call lifecycle without notes.",
+          "why": "Keep the architecture available under pressure.",
+          "minutes": 15,
+          "deliverable": "Lifecycle explanation."
+        },
+        {
+          "activityId": "S04_02",
+          "type": "new_material",
+          "instruction": "Study observation messages, error returns, stop conditions, and maximum turns.",
+          "why": "Prevent silent failures and infinite loops.",
+          "minutes": 20,
+          "deliverable": "Loop checklist."
+        },
+        {
+          "activityId": "S04_03",
+          "type": "guided_practice",
+          "instruction": "Implement a bounded reason-act-observe loop around the local tools.",
+          "why": "Turn the tool interface into an agent behavior.",
+          "minutes": 40,
+          "deliverable": "Traceable bounded loop."
+        },
+        {
+          "activityId": "S04_04",
+          "type": "assessment",
+          "instruction": "Inject a tool error and verify a safe recovery or explicit failure.",
+          "why": "Test the failure path early.",
+          "minutes": 15,
+          "deliverable": "Failure-path trace."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S04_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Traceable bounded loop with a failure-path trace.",
+          "completionCriterion": "The loop stops safely and never exceeds its configured turn limit."
+        },
+        {
+          "variantId": "S04_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Traceable bounded loop with a failure-path trace.",
+          "completionCriterion": "Produce minimal evidence for: The loop stops safely and never exceeds its configured turn limit."
+        },
+        {
+          "variantId": "S04_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Traceable bounded loop with a failure-path trace.",
+      "completionCriterion": "The loop stops safely and never exceeds its configured turn limit.",
+      "resourceIds": [
+        "R04"
+      ],
+      "assessmentIds": [
+        "A04"
+      ]
+    },
+    {
+      "sessionId": "S05",
+      "phaseId": "P1",
+      "topicId": "T03",
+      "objectiveIds": [
+        "O1",
+        "O3"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-11",
+      "activities": [
+        {
+          "activityId": "S05_01",
+          "type": "revision",
+          "instruction": "Complete cumulative recall on prompts, tools, observations, and stopping.",
+          "why": "Strengthen connections before integration.",
+          "minutes": 15,
+          "deliverable": "Recall score and weak points."
+        },
+        {
+          "activityId": "S05_02",
+          "type": "independent_practice",
+          "instruction": "Build a mini tool-using agent for a narrow task.",
+          "why": "Demonstrate independent assembly of the week’s components.",
+          "minutes": 45,
+          "deliverable": "Mini agent and README."
+        },
+        {
+          "activityId": "S05_03",
+          "type": "assessment",
+          "instruction": "Run four acceptance tests, including one invalid request and one tool failure.",
+          "why": "Use evidence to judge the milestone.",
+          "minutes": 20,
+          "deliverable": "Acceptance-test results."
+        },
+        {
+          "activityId": "S05_04",
+          "type": "revision",
+          "instruction": "Write a short retrospective and select one issue for Week 2.",
+          "why": "Carry evidence forward without adding hours.",
+          "minutes": 10,
+          "deliverable": "Retrospective note."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S05_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Mini agent, README, and acceptance-test results.",
+          "completionCriterion": "Four acceptance tests pass and the architecture is explainable."
+        },
+        {
+          "variantId": "S05_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Mini agent, README, and acceptance-test results.",
+          "completionCriterion": "Produce minimal evidence for: Four acceptance tests pass and the architecture is explainable."
+        },
+        {
+          "variantId": "S05_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Mini agent, README, and acceptance-test results.",
+      "completionCriterion": "Four acceptance tests pass and the architecture is explainable.",
+      "resourceIds": [
+        "R05"
+      ],
+      "assessmentIds": [
+        "A05"
+      ]
+    },
+    {
+      "sessionId": "S06",
+      "phaseId": "P2",
+      "topicId": "T04",
+      "objectiveIds": [
+        "O3",
+        "O4"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-14",
+      "activities": [
+        {
+          "activityId": "S06_01",
+          "type": "retrieval",
+          "instruction": "Recall the mini agent’s state transitions from its traces.",
+          "why": "Make hidden context visible.",
+          "minutes": 15,
+          "deliverable": "State transition notes."
+        },
+        {
+          "activityId": "S06_02",
+          "type": "new_material",
+          "instruction": "Define input, plan, tool result, error, and final-answer state fields.",
+          "why": "Separate data from control flow.",
+          "minutes": 20,
+          "deliverable": "State schema."
+        },
+        {
+          "activityId": "S06_03",
+          "type": "guided_practice",
+          "instruction": "Refactor the agent to pass explicit state between steps.",
+          "why": "Improve debugging and reproducibility.",
+          "minutes": 40,
+          "deliverable": "Stateful agent branch."
+        },
+        {
+          "activityId": "S06_04",
+          "type": "assessment",
+          "instruction": "Inspect three traces and label every state transition.",
+          "why": "Verify the state model is actually used.",
+          "minutes": 15,
+          "deliverable": "Annotated traces."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S06_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "State schema and three annotated traces.",
+          "completionCriterion": "Every transition is visible and the final result can be traced to inputs and tool results."
+        },
+        {
+          "variantId": "S06_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: State schema and three annotated traces.",
+          "completionCriterion": "Produce minimal evidence for: Every transition is visible and the final result can be traced to inputs and tool results."
+        },
+        {
+          "variantId": "S06_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "State schema and three annotated traces.",
+      "completionCriterion": "Every transition is visible and the final result can be traced to inputs and tool results.",
+      "resourceIds": [
+        "R06"
+      ],
+      "assessmentIds": [
+        "A06"
+      ]
+    },
+    {
+      "sessionId": "S07",
+      "phaseId": "P2",
+      "topicId": "T04",
+      "objectiveIds": [
+        "O3",
+        "O4"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-15",
+      "activities": [
+        {
+          "activityId": "S07_01",
+          "type": "retrieval",
+          "instruction": "Recall when a task needs decomposition versus direct execution.",
+          "why": "Avoid adding planning where it creates noise.",
+          "minutes": 15,
+          "deliverable": "Decision examples."
+        },
+        {
+          "activityId": "S07_02",
+          "type": "new_material",
+          "instruction": "Study a small plan-execute-report workflow and failure propagation.",
+          "why": "Make multi-step work inspectable.",
+          "minutes": 20,
+          "deliverable": "Plan-execute outline."
+        },
+        {
+          "activityId": "S07_03",
+          "type": "guided_practice",
+          "instruction": "Implement a planner that emits bounded steps and an executor that reports failures.",
+          "why": "Practice orchestration with explicit limits.",
+          "minutes": 40,
+          "deliverable": "Plan and execution trace."
+        },
+        {
+          "activityId": "S07_04",
+          "type": "assessment",
+          "instruction": "Run two multi-step tasks and compare planned versus executed steps.",
+          "why": "Collect transfer evidence.",
+          "minutes": 15,
+          "deliverable": "Comparison table."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S07_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Plan-execute trace and comparison table.",
+          "completionCriterion": "The agent reports failed steps instead of hiding them or inventing completion."
+        },
+        {
+          "variantId": "S07_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Plan-execute trace and comparison table.",
+          "completionCriterion": "Produce minimal evidence for: The agent reports failed steps instead of hiding them or inventing completion."
+        },
+        {
+          "variantId": "S07_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Plan-execute trace and comparison table.",
+      "completionCriterion": "The agent reports failed steps instead of hiding them or inventing completion.",
+      "resourceIds": [
+        "R06"
+      ],
+      "assessmentIds": [
+        "A07"
+      ]
+    },
+    {
+      "sessionId": "S08",
+      "phaseId": "P2",
+      "topicId": "T05",
+      "objectiveIds": [
+        "O2",
+        "O3"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-16",
+      "activities": [
+        {
+          "activityId": "S08_01",
+          "type": "retrieval",
+          "instruction": "Recall the difference between free-form text and a validated response object.",
+          "why": "Make reliability criteria explicit.",
+          "minutes": 15,
+          "deliverable": "Recall answers."
+        },
+        {
+          "activityId": "S08_02",
+          "type": "new_material",
+          "instruction": "Study schemas, required fields, validation errors, and retry boundaries.",
+          "why": "Constrain downstream behavior in trusted code.",
+          "minutes": 20,
+          "deliverable": "Response schema."
+        },
+        {
+          "activityId": "S08_03",
+          "type": "guided_practice",
+          "instruction": "Add validation and one bounded retry to the agent.",
+          "why": "Turn malformed output into a controlled event.",
+          "minutes": 40,
+          "deliverable": "Validator and retry path."
+        },
+        {
+          "activityId": "S08_04",
+          "type": "assessment",
+          "instruction": "Test valid, missing-field, and malformed responses.",
+          "why": "Check both the happy path and the failure path.",
+          "minutes": 15,
+          "deliverable": "Validation test record."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S08_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Response schema, validator, and retry path.",
+          "completionCriterion": "Malformed output is caught and retried or reported safely."
+        },
+        {
+          "variantId": "S08_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Response schema, validator, and retry path.",
+          "completionCriterion": "Produce minimal evidence for: Malformed output is caught and retried or reported safely."
+        },
+        {
+          "variantId": "S08_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Response schema, validator, and retry path.",
+      "completionCriterion": "Malformed output is caught and retried or reported safely.",
+      "resourceIds": [
+        "R07"
+      ],
+      "assessmentIds": [
+        "A08"
+      ]
+    },
+    {
+      "sessionId": "S09",
+      "phaseId": "P2",
+      "topicId": "T04",
+      "objectiveIds": [
+        "O3",
+        "O4"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-17",
+      "activities": [
+        {
+          "activityId": "S09_01",
+          "type": "retrieval",
+          "instruction": "Review routing errors from Week 1 and identify ambiguous tool descriptions.",
+          "why": "Target the smallest cause of selection mistakes.",
+          "minutes": 15,
+          "deliverable": "Routing error list."
+        },
+        {
+          "activityId": "S09_02",
+          "type": "new_material",
+          "instruction": "Study tool routing, capability boundaries, and deterministic policy checks.",
+          "why": "Make selection safer and easier to test.",
+          "minutes": 20,
+          "deliverable": "Routing policy."
+        },
+        {
+          "activityId": "S09_03",
+          "type": "guided_practice",
+          "instruction": "Add a third tool and implement routing for six scenarios.",
+          "why": "Increase transfer while preserving the same capacity.",
+          "minutes": 40,
+          "deliverable": "Three-tool router."
+        },
+        {
+          "activityId": "S09_04",
+          "type": "assessment",
+          "instruction": "Run six scenarios and classify correct selections, refusals, and errors.",
+          "why": "Measure tool choice independently of final prose quality.",
+          "minutes": 15,
+          "deliverable": "Routing scorecard."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S09_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Three-tool router and routing scorecard.",
+          "completionCriterion": "At least 5 of 6 scenarios route correctly, with the remaining error explained."
+        },
+        {
+          "variantId": "S09_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Three-tool router and routing scorecard.",
+          "completionCriterion": "Produce minimal evidence for: At least 5 of 6 scenarios route correctly, with the remaining error explained."
+        },
+        {
+          "variantId": "S09_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Three-tool router and routing scorecard.",
+      "completionCriterion": "At least 5 of 6 scenarios route correctly, with the remaining error explained.",
+      "resourceIds": [
+        "R06"
+      ],
+      "assessmentIds": [
+        "A09"
+      ]
+    },
+    {
+      "sessionId": "S10",
+      "phaseId": "P2",
+      "topicId": "T04",
+      "objectiveIds": [
+        "O3",
+        "O4"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-18",
+      "activities": [
+        {
+          "activityId": "S10_01",
+          "type": "revision",
+          "instruction": "Complete cumulative retrieval on state, planning, routing, and validation.",
+          "why": "Preserve Week 1 learning while integrating Week 2.",
+          "minutes": 10,
+          "deliverable": "Cumulative recall record."
+        },
+        {
+          "activityId": "S10_02",
+          "type": "independent_practice",
+          "instruction": "Integrate state, planning, routing, and structured outputs into one orchestrator.",
+          "why": "Demonstrate a coherent system rather than isolated snippets.",
+          "minutes": 50,
+          "deliverable": "Orchestrator and README update."
+        },
+        {
+          "activityId": "S10_03",
+          "type": "assessment",
+          "instruction": "Run six acceptance tests, including one malformed response and one tool failure.",
+          "why": "Judge reliability with evidence.",
+          "minutes": 20,
+          "deliverable": "Milestone test results."
+        },
+        {
+          "activityId": "S10_04",
+          "type": "revision",
+          "instruction": "Record the most expensive failure and its next targeted retry.",
+          "why": "Focus later work on observed weaknesses.",
+          "minutes": 10,
+          "deliverable": "Prioritized issue."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S10_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Integrated orchestrator and milestone test results.",
+          "completionCriterion": "All six acceptance tests run, with failures visible and bounded."
+        },
+        {
+          "variantId": "S10_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Integrated orchestrator and milestone test results.",
+          "completionCriterion": "Produce minimal evidence for: All six acceptance tests run, with failures visible and bounded."
+        },
+        {
+          "variantId": "S10_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Integrated orchestrator and milestone test results.",
+      "completionCriterion": "All six acceptance tests run, with failures visible and bounded.",
+      "resourceIds": [
+        "R07"
+      ],
+      "assessmentIds": [
+        "A10"
+      ]
+    },
+    {
+      "sessionId": "S11",
+      "phaseId": "P3",
+      "topicId": "T06",
+      "objectiveIds": [
+        "O4"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-21",
+      "activities": [
+        {
+          "activityId": "S11_01",
+          "type": "retrieval",
+          "instruction": "Recall why a model response is not evidence by itself.",
+          "why": "Establish the need for grounding.",
+          "minutes": 15,
+          "deliverable": "Recall answers."
+        },
+        {
+          "activityId": "S11_02",
+          "type": "new_material",
+          "instruction": "Study document loading, chunking, indexing, and search concepts.",
+          "why": "Understand the retrieval pipeline before choosing a library.",
+          "minutes": 20,
+          "deliverable": "Retrieval pipeline sketch."
+        },
+        {
+          "activityId": "S11_03",
+          "type": "guided_practice",
+          "instruction": "Build local document search over a small, self-created knowledge base.",
+          "why": "Keep the first retrieval system inspectable.",
+          "minutes": 40,
+          "deliverable": "Local retrieval component."
+        },
+        {
+          "activityId": "S11_04",
+          "type": "assessment",
+          "instruction": "Run five queries and mark relevance of the returned passages.",
+          "why": "Measure retrieval separately from generation.",
+          "minutes": 15,
+          "deliverable": "Relevance table."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S11_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Local retrieval component and relevance table.",
+          "completionCriterion": "Relevant passages are returned for at least 4 of 5 sample queries."
+        },
+        {
+          "variantId": "S11_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Local retrieval component and relevance table.",
+          "completionCriterion": "Produce minimal evidence for: Relevant passages are returned for at least 4 of 5 sample queries."
+        },
+        {
+          "variantId": "S11_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Local retrieval component and relevance table.",
+      "completionCriterion": "Relevant passages are returned for at least 4 of 5 sample queries.",
+      "resourceIds": [
+        "R08"
+      ],
+      "assessmentIds": [
+        "A11"
+      ]
+    },
+    {
+      "sessionId": "S12",
+      "phaseId": "P3",
+      "topicId": "T06",
+      "objectiveIds": [
+        "O4"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-22",
+      "activities": [
+        {
+          "activityId": "S12_01",
+          "type": "retrieval",
+          "instruction": "Review the strongest and weakest retrieval examples.",
+          "why": "Use evidence to tune the next step.",
+          "minutes": 15,
+          "deliverable": "Retrieval review."
+        },
+        {
+          "activityId": "S12_02",
+          "type": "new_material",
+          "instruction": "Study evidence insertion, source attribution, and abstention when evidence is missing.",
+          "why": "Reduce unsupported claims.",
+          "minutes": 20,
+          "deliverable": "Grounding checklist."
+        },
+        {
+          "activityId": "S12_03",
+          "type": "guided_practice",
+          "instruction": "Connect local retrieval to the agent and attach source identifiers to answers.",
+          "why": "Make evidence visible to the user and evaluator.",
+          "minutes": 40,
+          "deliverable": "Grounded QA agent."
+        },
+        {
+          "activityId": "S12_04",
+          "type": "assessment",
+          "instruction": "Test supported and unsupported questions, including one misleading passage.",
+          "why": "Check grounding under ambiguity.",
+          "minutes": 15,
+          "deliverable": "Grounding test record."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S12_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Grounded QA agent with source identifiers.",
+          "completionCriterion": "The agent cites retrieved evidence and abstains when evidence is unavailable."
+        },
+        {
+          "variantId": "S12_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Grounded QA agent with source identifiers.",
+          "completionCriterion": "Produce minimal evidence for: The agent cites retrieved evidence and abstains when evidence is unavailable."
+        },
+        {
+          "variantId": "S12_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Grounded QA agent with source identifiers.",
+      "completionCriterion": "The agent cites retrieved evidence and abstains when evidence is unavailable.",
+      "resourceIds": [
+        "R08"
+      ],
+      "assessmentIds": [
+        "A12"
+      ]
+    },
+    {
+      "sessionId": "S13",
+      "phaseId": "P3",
+      "topicId": "T07",
+      "objectiveIds": [
+        "O4",
+        "O5"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-23",
+      "activities": [
+        {
+          "activityId": "S13_01",
+          "type": "retrieval",
+          "instruction": "Recall the difference between state, context window, session memory, and persistent memory.",
+          "why": "Prevent vague memory claims.",
+          "minutes": 15,
+          "deliverable": "Memory comparison."
+        },
+        {
+          "activityId": "S13_02",
+          "type": "new_material",
+          "instruction": "Define what may be stored, for how long, and how it can be deleted.",
+          "why": "Treat memory as a product and safety boundary.",
+          "minutes": 20,
+          "deliverable": "Memory policy."
+        },
+        {
+          "activityId": "S13_03",
+          "type": "guided_practice",
+          "instruction": "Implement limited session memory and an explicit clear operation.",
+          "why": "Practice a reversible memory feature.",
+          "minutes": 40,
+          "deliverable": "Memory module."
+        },
+        {
+          "activityId": "S13_04",
+          "type": "assessment",
+          "instruction": "Run two sessions and verify that only approved information persists.",
+          "why": "Test the policy against behavior.",
+          "minutes": 15,
+          "deliverable": "Persistence test record."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S13_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Memory policy, module, and persistence test.",
+          "completionCriterion": "You can explain and demonstrate what is stored and how it is cleared."
+        },
+        {
+          "variantId": "S13_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Memory policy, module, and persistence test.",
+          "completionCriterion": "Produce minimal evidence for: You can explain and demonstrate what is stored and how it is cleared."
+        },
+        {
+          "variantId": "S13_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Memory policy, module, and persistence test.",
+      "completionCriterion": "You can explain and demonstrate what is stored and how it is cleared.",
+      "resourceIds": [
+        "R08"
+      ],
+      "assessmentIds": [
+        "A13"
+      ]
+    },
+    {
+      "sessionId": "S14",
+      "phaseId": "P3",
+      "topicId": "T07",
+      "objectiveIds": [
+        "O5"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-24",
+      "activities": [
+        {
+          "activityId": "S14_01",
+          "type": "retrieval",
+          "instruction": "Recall direct versus indirect prompt injection and identify untrusted inputs.",
+          "why": "Build security awareness before adding more agency.",
+          "minutes": 15,
+          "deliverable": "Threat examples."
+        },
+        {
+          "activityId": "S14_02",
+          "type": "new_material",
+          "instruction": "Study least privilege, output validation, confirmation gates, and safe tool scopes.",
+          "why": "Bound the impact of model mistakes.",
+          "minutes": 20,
+          "deliverable": "Threat model."
+        },
+        {
+          "activityId": "S14_03",
+          "type": "guided_practice",
+          "instruction": "Add input checks, output checks, and a refusal or escalation path.",
+          "why": "Turn the threat model into code behavior.",
+          "minutes": 40,
+          "deliverable": "Guardrail layer."
+        },
+        {
+          "activityId": "S14_04",
+          "type": "assessment",
+          "instruction": "Run five misuse cases across user input, retrieved content, and tool arguments.",
+          "why": "Test architecture, not just prompt wording.",
+          "minutes": 15,
+          "deliverable": "Misuse test record."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S14_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Threat model, guardrail layer, and misuse test record.",
+          "completionCriterion": "Risky cases are blocked, constrained, or escalated with a visible reason."
+        },
+        {
+          "variantId": "S14_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Threat model, guardrail layer, and misuse test record.",
+          "completionCriterion": "Produce minimal evidence for: Risky cases are blocked, constrained, or escalated with a visible reason."
+        },
+        {
+          "variantId": "S14_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Threat model, guardrail layer, and misuse test record.",
+      "completionCriterion": "Risky cases are blocked, constrained, or escalated with a visible reason.",
+      "resourceIds": [
+        "R09"
+      ],
+      "assessmentIds": [
+        "A14"
+      ]
+    },
+    {
+      "sessionId": "S15",
+      "phaseId": "P3",
+      "topicId": "T07",
+      "objectiveIds": [
+        "O4",
+        "O5"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-25",
+      "activities": [
+        {
+          "activityId": "S15_01",
+          "type": "revision",
+          "instruction": "Complete cumulative review on retrieval, grounding, memory, and guardrails.",
+          "why": "Preserve the whole system before evaluation work.",
+          "minutes": 10,
+          "deliverable": "Cumulative recall record."
+        },
+        {
+          "activityId": "S15_02",
+          "type": "independent_practice",
+          "instruction": "Integrate retrieval, memory policy, and guardrails into the orchestrator.",
+          "why": "Demonstrate safety-aware integration.",
+          "minutes": 50,
+          "deliverable": "Safer knowledge agent."
+        },
+        {
+          "activityId": "S15_03",
+          "type": "assessment",
+          "instruction": "Run a 10-case test set with supported, unsupported, injected, and invalid requests.",
+          "why": "Collect milestone evidence across normal and adversarial behavior.",
+          "minutes": 20,
+          "deliverable": "Milestone test results."
+        },
+        {
+          "activityId": "S15_04",
+          "type": "revision",
+          "instruction": "Log failures and choose one fix for the capstone hardening pass.",
+          "why": "Use evidence to control scope.",
+          "minutes": 10,
+          "deliverable": "Capstone risk note."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S15_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Safer knowledge agent, 10-case test set, and risk note.",
+          "completionCriterion": "Critical cases are handled, and every remaining failure has a documented follow-up."
+        },
+        {
+          "variantId": "S15_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Safer knowledge agent, 10-case test set, and risk note.",
+          "completionCriterion": "Produce minimal evidence for: Critical cases are handled, and every remaining failure has a documented follow-up."
+        },
+        {
+          "variantId": "S15_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Safer knowledge agent, 10-case test set, and risk note.",
+      "completionCriterion": "Critical cases are handled, and every remaining failure has a documented follow-up.",
+      "resourceIds": [
+        "R09"
+      ],
+      "assessmentIds": [
+        "A15"
+      ]
+    },
+    {
+      "sessionId": "S16",
+      "phaseId": "P4",
+      "topicId": "T08",
+      "objectiveIds": [
+        "O6"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-28",
+      "activities": [
+        {
+          "activityId": "S16_01",
+          "type": "retrieval",
+          "instruction": "Recall the difference between a test case, metric, grader, and qualitative review.",
+          "why": "Make evaluation terms operational.",
+          "minutes": 15,
+          "deliverable": "Evaluation vocabulary."
+        },
+        {
+          "activityId": "S16_02",
+          "type": "new_material",
+          "instruction": "Study repeatable evaluation sets, traces, and failure categories.",
+          "why": "Separate system quality from a single good demo.",
+          "minutes": 20,
+          "deliverable": "Evaluation plan."
+        },
+        {
+          "activityId": "S16_03",
+          "type": "guided_practice",
+          "instruction": "Build a small harness that records correctness, tool choice, groundedness, and failures.",
+          "why": "Make results reproducible.",
+          "minutes": 40,
+          "deliverable": "Evaluation harness."
+        },
+        {
+          "activityId": "S16_04",
+          "type": "assessment",
+          "instruction": "Run the harness twice and compare the same cases.",
+          "why": "Check repeatability and logging.",
+          "minutes": 15,
+          "deliverable": "Two-run comparison."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S16_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Evaluation harness and two-run comparison.",
+          "completionCriterion": "The same test set produces a repeatable report with categorized failures."
+        },
+        {
+          "variantId": "S16_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Evaluation harness and two-run comparison.",
+          "completionCriterion": "Produce minimal evidence for: The same test set produces a repeatable report with categorized failures."
+        },
+        {
+          "variantId": "S16_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Evaluation harness and two-run comparison.",
+      "completionCriterion": "The same test set produces a repeatable report with categorized failures.",
+      "resourceIds": [
+        "R10"
+      ],
+      "assessmentIds": [
+        "A16"
+      ]
+    },
+    {
+      "sessionId": "S17",
+      "phaseId": "P4",
+      "topicId": "T09",
+      "objectiveIds": [
+        "O6"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-29",
+      "activities": [
+        {
+          "activityId": "S17_01",
+          "type": "retrieval",
+          "instruction": "Review milestone failures and select a narrow user problem.",
+          "why": "Keep the capstone feasible within the remaining capacity.",
+          "minutes": 15,
+          "deliverable": "Problem statement."
+        },
+        {
+          "activityId": "S17_02",
+          "type": "new_material",
+          "instruction": "Study evaluation-driven design and define the capstone boundary.",
+          "why": "Make success measurable before implementation.",
+          "minutes": 20,
+          "deliverable": "Scope statement."
+        },
+        {
+          "activityId": "S17_03",
+          "type": "guided_practice",
+          "instruction": "Write architecture, tools, state, evidence, guardrails, and acceptance criteria.",
+          "why": "Turn the idea into an implementable plan.",
+          "minutes": 40,
+          "deliverable": "One-page capstone design."
+        },
+        {
+          "activityId": "S17_04",
+          "type": "assessment",
+          "instruction": "Check that the design has at least two tools, one failure path, and 10 tests.",
+          "why": "Prevent scope drift.",
+          "minutes": 15,
+          "deliverable": "Design review checklist."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S17_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "One-page capstone design and review checklist.",
+          "completionCriterion": "The design is narrow, testable, and implementable in two sessions."
+        },
+        {
+          "variantId": "S17_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: One-page capstone design and review checklist.",
+          "completionCriterion": "Produce minimal evidence for: The design is narrow, testable, and implementable in two sessions."
+        },
+        {
+          "variantId": "S17_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "One-page capstone design and review checklist.",
+      "completionCriterion": "The design is narrow, testable, and implementable in two sessions.",
+      "resourceIds": [
+        "R10"
+      ],
+      "assessmentIds": [
+        "A17"
+      ]
+    },
+    {
+      "sessionId": "S18",
+      "phaseId": "P4",
+      "topicId": "T10",
+      "objectiveIds": [
+        "O3",
+        "O4",
+        "O6"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-30",
+      "activities": [
+        {
+          "activityId": "S18_01",
+          "type": "retrieval",
+          "instruction": "Re-read the capstone acceptance criteria and choose the smallest build slice.",
+          "why": "Start implementation from evidence rather than features.",
+          "minutes": 10,
+          "deliverable": "Build slice plan."
+        },
+        {
+          "activityId": "S18_02",
+          "type": "independent_practice",
+          "instruction": "Build the end-to-end agent with tools, state, retrieval or memory, and a bounded loop.",
+          "why": "Demonstrate integrated implementation.",
+          "minutes": 65,
+          "deliverable": "Working capstone agent."
+        },
+        {
+          "activityId": "S18_03",
+          "type": "assessment",
+          "instruction": "Run the primary happy path and one failure path.",
+          "why": "Catch integration errors early.",
+          "minutes": 15,
+          "deliverable": "Initial capstone results."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S18_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Working capstone agent and initial results.",
+          "completionCriterion": "The agent completes its primary path and handles one failure path without unbounded execution."
+        },
+        {
+          "variantId": "S18_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Working capstone agent and initial results.",
+          "completionCriterion": "Produce minimal evidence for: The agent completes its primary path and handles one failure path without unbounded execution."
+        },
+        {
+          "variantId": "S18_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Working capstone agent and initial results.",
+      "completionCriterion": "The agent completes its primary path and handles one failure path without unbounded execution.",
+      "resourceIds": [
+        "R10"
+      ],
+      "assessmentIds": [
+        "A18"
+      ]
+    },
+    {
+      "sessionId": "S19",
+      "phaseId": "P4",
+      "topicId": "T10",
+      "objectiveIds": [
+        "O5",
+        "O6"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2026-12-31",
+      "activities": [
+        {
+          "activityId": "S19_01",
+          "type": "retrieval",
+          "instruction": "Review the capstone’s failed and borderline test cases.",
+          "why": "Focus hardening on observed risk.",
+          "minutes": 15,
+          "deliverable": "Hardening priorities."
+        },
+        {
+          "activityId": "S19_02",
+          "type": "independent_practice",
+          "instruction": "Run adversarial tests, fix the smallest high-impact issues, and rerun the harness.",
+          "why": "Improve reliability without adding scope.",
+          "minutes": 45,
+          "deliverable": "Hardened capstone."
+        },
+        {
+          "activityId": "S19_03",
+          "type": "revision",
+          "instruction": "Write the README, architecture note, and evaluation report.",
+          "why": "Make the work explainable and reproducible.",
+          "minutes": 20,
+          "deliverable": "README and evaluation report."
+        },
+        {
+          "activityId": "S19_04",
+          "type": "assessment",
+          "instruction": "Rehearse a five-minute demo with one failure and its correction.",
+          "why": "Prepare evidence for the final assessment.",
+          "minutes": 10,
+          "deliverable": "Demo script."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S19_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Hardened capstone, README, evaluation report, and demo script.",
+          "completionCriterion": "At least 8 of 10 acceptance tests pass, with remaining failures explained."
+        },
+        {
+          "variantId": "S19_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Hardened capstone, README, evaluation report, and demo script.",
+          "completionCriterion": "Produce minimal evidence for: At least 8 of 10 acceptance tests pass, with remaining failures explained."
+        },
+        {
+          "variantId": "S19_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Hardened capstone, README, evaluation report, and demo script.",
+      "completionCriterion": "At least 8 of 10 acceptance tests pass, with remaining failures explained.",
+      "resourceIds": [
+        "R10"
+      ],
+      "assessmentIds": [
+        "A19"
+      ]
+    },
+    {
+      "sessionId": "S20",
+      "phaseId": "P4",
+      "topicId": "T10",
+      "objectiveIds": [
+        "O1",
+        "O3",
+        "O4",
+        "O5",
+        "O6"
+      ],
+      "plannedMinutes": 90,
+      "actualMinutes": null,
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "scheduledDate": "2027-01-01",
+      "activities": [
+        {
+          "activityId": "S20_01",
+          "type": "retrieval",
+          "instruction": "Recall the architecture, tool boundary, memory policy, and main risks without notes.",
+          "why": "Test durable understanding.",
+          "minutes": 10,
+          "deliverable": "Final recall record."
+        },
+        {
+          "activityId": "S20_02",
+          "type": "assessment",
+          "instruction": "Demonstrate the capstone on three novel tasks and show one failure and its fix.",
+          "why": "Use goal-matched performance evidence.",
+          "minutes": 40,
+          "deliverable": "Live demonstration."
+        },
+        {
+          "activityId": "S20_03",
+          "type": "assessment",
+          "instruction": "Explain the design, tests, and trade-offs orally or in writing.",
+          "why": "Verify that the system can be defended and maintained.",
+          "minutes": 25,
+          "deliverable": "Architecture explanation."
+        },
+        {
+          "activityId": "S20_04",
+          "type": "revision",
+          "instruction": "Record what is proficient, what remains developing, and the next month’s focus.",
+          "why": "Turn assessment evidence into an adaptive next step.",
+          "minutes": 15,
+          "deliverable": "Next-step plan."
+        }
+      ],
+      "sessionVariants": [
+        {
+          "variantId": "S20_full",
+          "mode": "full",
+          "plannedMinutes": 90,
+          "instruction": "Complete the full session and its normal deliverable.",
+          "why": "Use when the planned time and energy are available.",
+          "deliverable": "Capstone demonstration, architecture explanation, and next-step plan.",
+          "completionCriterion": "Complete three novel tasks, explain the agent loop, and show one failure plus its correction."
+        },
+        {
+          "variantId": "S20_compressed",
+          "mode": "compressed",
+          "plannedMinutes": 45,
+          "instruction": "Do the retrieval, essential implementation slice, and one acceptance check; defer optional reading.",
+          "why": "Preserves the same objective when time is limited.",
+          "deliverable": "Essential slice of: Capstone demonstration, architecture explanation, and next-step plan.",
+          "completionCriterion": "Produce minimal evidence for: Complete three novel tasks, explain the agent loop, and show one failure plus its correction."
+        },
+        {
+          "variantId": "S20_recovery",
+          "mode": "recovery",
+          "plannedMinutes": 20,
+          "instruction": "Review the error log or prerequisite, run one small re-entry exercise, and write the next action.",
+          "why": "Restores prerequisite access without introducing new scope.",
+          "deliverable": "Re-entry note and one small evidence item.",
+          "completionCriterion": "Name the blocked prerequisite and complete one corrective retry."
+        }
+      ],
+      "selectedVariant": null,
+      "deliverable": "Capstone demonstration, architecture explanation, and next-step plan.",
+      "completionCriterion": "Complete three novel tasks, explain the agent loop, and show one failure plus its correction.",
+      "resourceIds": [
+        "R10"
+      ],
+      "assessmentIds": [
+        "A20"
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "assessmentId": "A01",
+      "objectiveIds": [
+        "O1",
+        "O2"
+      ],
+      "type": "diagnostic",
+      "method": "Day 1 diagnostic answers, concept map, and runnable script.",
+      "successCriteria": "Name the main components and identify unknowns without guessing mastery.",
+      "evidenceRequired": "Diagnostic evidence and baseline notes.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Use the unknowns to adjust Week 1 practice."
+    },
+    {
+      "assessmentId": "A02",
+      "objectiveIds": [
+        "O2"
+      ],
+      "type": "formative",
+      "method": "Four model interaction test cases.",
+      "successCriteria": "At least 3 of 4 outputs satisfy the declared contract.",
+      "evidenceRequired": "Test record and sample outputs.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Add a targeted prompt or JSON retry exercise if needed."
+    },
+    {
+      "assessmentId": "A03",
+      "objectiveIds": [
+        "O1",
+        "O3"
+      ],
+      "type": "formative",
+      "method": "Five tool-selection scenarios.",
+      "successCriteria": "At least 4 of 5 tool choices are correct.",
+      "evidenceRequired": "Selection table and tool traces.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Clarify tool descriptions or add a routing test."
+    },
+    {
+      "assessmentId": "A04",
+      "objectiveIds": [
+        "O1",
+        "O3"
+      ],
+      "type": "formative",
+      "method": "Injected tool failure in the bounded loop.",
+      "successCriteria": "Failure is handled explicitly and the loop terminates.",
+      "evidenceRequired": "Failure-path trace.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Add a guard or retry limit before proceeding."
+    },
+    {
+      "assessmentId": "A05",
+      "objectiveIds": [
+        "O1",
+        "O3"
+      ],
+      "type": "milestone",
+      "method": "Mini agent acceptance tests.",
+      "successCriteria": "Four tests pass, including invalid input and tool failure.",
+      "evidenceRequired": "Agent, README, and test results.",
+      "estimatedMinutes": 20,
+      "followUpAction": "Repeat the weakest tool or loop skill."
+    },
+    {
+      "assessmentId": "A06",
+      "objectiveIds": [
+        "O3",
+        "O4"
+      ],
+      "type": "formative",
+      "method": "Three annotated state traces.",
+      "successCriteria": "All state transitions are visible and explainable.",
+      "evidenceRequired": "Annotated traces.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Refactor hidden state before planning work."
+    },
+    {
+      "assessmentId": "A07",
+      "objectiveIds": [
+        "O3",
+        "O4"
+      ],
+      "type": "formative",
+      "method": "Two plan-execute tasks.",
+      "successCriteria": "Failed steps are reported rather than hidden.",
+      "evidenceRequired": "Comparison table.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Reduce plan scope and retry the failed step."
+    },
+    {
+      "assessmentId": "A08",
+      "objectiveIds": [
+        "O2",
+        "O3"
+      ],
+      "type": "formative",
+      "method": "Valid, missing-field, and malformed response tests.",
+      "successCriteria": "Malformed output is caught and retried or reported safely.",
+      "evidenceRequired": "Validation test record.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Tighten schema or retry boundary."
+    },
+    {
+      "assessmentId": "A09",
+      "objectiveIds": [
+        "O3",
+        "O4"
+      ],
+      "type": "formative",
+      "method": "Six multi-tool routing scenarios.",
+      "successCriteria": "At least 5 of 6 choices are correct, with the remaining error explained.",
+      "evidenceRequired": "Routing scorecard.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Add one targeted routing example."
+    },
+    {
+      "assessmentId": "A10",
+      "objectiveIds": [
+        "O3",
+        "O4"
+      ],
+      "type": "milestone",
+      "method": "Integrated orchestrator acceptance tests.",
+      "successCriteria": "Six tests run with failures visible and bounded.",
+      "evidenceRequired": "Orchestrator and milestone results.",
+      "estimatedMinutes": 20,
+      "followUpAction": "Prioritize the most expensive observed failure."
+    },
+    {
+      "assessmentId": "A11",
+      "objectiveIds": [
+        "O4"
+      ],
+      "type": "formative",
+      "method": "Five retrieval queries.",
+      "successCriteria": "Relevant passages are returned for at least 4 of 5 queries.",
+      "evidenceRequired": "Relevance table.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Adjust chunking or search terms."
+    },
+    {
+      "assessmentId": "A12",
+      "objectiveIds": [
+        "O4"
+      ],
+      "type": "formative",
+      "method": "Supported, unsupported, and misleading evidence tests.",
+      "successCriteria": "Answers cite evidence or abstain when evidence is missing.",
+      "evidenceRequired": "Grounding test record.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Add a missing-evidence case to the regression set."
+    },
+    {
+      "assessmentId": "A13",
+      "objectiveIds": [
+        "O4",
+        "O5"
+      ],
+      "type": "formative",
+      "method": "Two-session memory test.",
+      "successCriteria": "Stored information follows the memory policy and can be cleared.",
+      "evidenceRequired": "Persistence test record.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Narrow memory scope or add a clear operation."
+    },
+    {
+      "assessmentId": "A14",
+      "objectiveIds": [
+        "O5"
+      ],
+      "type": "formative",
+      "method": "Five guardrail and prompt-injection misuse cases.",
+      "successCriteria": "Risky cases are blocked, constrained, or escalated with a reason.",
+      "evidenceRequired": "Threat model and misuse test record.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Reduce tool scope or add trusted-code validation."
+    },
+    {
+      "assessmentId": "A15",
+      "objectiveIds": [
+        "O4",
+        "O5"
+      ],
+      "type": "milestone",
+      "method": "Ten-case safer knowledge-agent test set.",
+      "successCriteria": "Critical cases are handled and remaining failures have follow-up actions.",
+      "evidenceRequired": "Integrated agent and failure log.",
+      "estimatedMinutes": 20,
+      "followUpAction": "Carry one high-impact fix into the capstone."
+    },
+    {
+      "assessmentId": "A16",
+      "objectiveIds": [
+        "O6"
+      ],
+      "type": "formative",
+      "method": "Two runs of the evaluation harness.",
+      "successCriteria": "The report is repeatable and failures are categorized.",
+      "evidenceRequired": "Two-run comparison.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Fix unstable instrumentation before the capstone."
+    },
+    {
+      "assessmentId": "A17",
+      "objectiveIds": [
+        "O6"
+      ],
+      "type": "formative",
+      "method": "Capstone design review.",
+      "successCriteria": "The design has two tools, one failure path, and ten tests.",
+      "evidenceRequired": "One-page design and checklist.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Cut scope before implementation if any criterion is missing."
+    },
+    {
+      "assessmentId": "A18",
+      "objectiveIds": [
+        "O3",
+        "O4",
+        "O6"
+      ],
+      "type": "formative",
+      "method": "Initial capstone happy and failure paths.",
+      "successCriteria": "Both paths run and the failure is visible.",
+      "evidenceRequired": "Initial capstone results.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Fix integration failures before adding polish."
+    },
+    {
+      "assessmentId": "A19",
+      "objectiveIds": [
+        "O5",
+        "O6"
+      ],
+      "type": "formative",
+      "method": "Capstone hardening and demo rehearsal.",
+      "successCriteria": "At least 8 of 10 tests pass and remaining failures are explained.",
+      "evidenceRequired": "Evaluation report and demo script.",
+      "estimatedMinutes": 15,
+      "followUpAction": "Preserve known limitations in the final explanation."
+    },
+    {
+      "assessmentId": "A20",
+      "objectiveIds": [
+        "O1",
+        "O3",
+        "O4",
+        "O5",
+        "O6"
+      ],
+      "type": "final",
+      "method": "Three novel capstone tasks, architecture explanation, and failure correction.",
+      "successCriteria": "Complete the tasks, explain the loop, and show one failure plus its correction.",
+      "evidenceRequired": "Live demo, architecture note, and next-step plan.",
+      "estimatedMinutes": 20,
+      "followUpAction": "Use the evidence to choose the next month’s specialization."
+    }
+  ],
+  "milestones": [
+    {
+      "milestoneId": "M1",
+      "name": "Mini tool-using agent",
+      "objectiveIds": [
+        "O1",
+        "O2",
+        "O3"
+      ],
+      "assessmentIds": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "targetDate": "2026-12-11",
+      "evidence": "Mini agent, README, and four acceptance tests.",
+      "successCriterion": "Explain the loop and pass four acceptance tests."
+    },
+    {
+      "milestoneId": "M2",
+      "name": "Reliable orchestrator",
+      "objectiveIds": [
+        "O2",
+        "O3",
+        "O4"
+      ],
+      "assessmentIds": [
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "targetDate": "2026-12-18",
+      "evidence": "Stateful orchestrator and six milestone tests.",
+      "successCriterion": "State, plan, route, validate, and report failures explicitly."
+    },
+    {
+      "milestoneId": "M3",
+      "name": "Safer knowledge agent",
+      "objectiveIds": [
+        "O4",
+        "O5"
+      ],
+      "assessmentIds": [
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15"
+      ],
+      "targetDate": "2026-12-25",
+      "evidence": "Grounded agent, memory policy, threat model, and 10-case test set.",
+      "successCriterion": "Critical risky and unsupported cases are handled with visible evidence."
+    },
+    {
+      "milestoneId": "M4",
+      "name": "Final capstone demonstration",
+      "objectiveIds": [
+        "O3",
+        "O4",
+        "O5",
+        "O6"
+      ],
+      "assessmentIds": [
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20"
+      ],
+      "targetDate": "2027-01-01",
+      "evidence": "Working capstone, evaluation report, README, and demo.",
+      "successCriterion": "Complete three novel tasks, explain the architecture, and show one corrected failure."
+    }
+  ],
+  "resources": [
+    {
+      "resourceId": "R01",
+      "label": "The Python Tutorial",
+      "kind": "verified_external",
+      "availability": "available",
+      "access": "free",
+      "sourcePriority": "free_source",
+      "mediaType": "documentation",
+      "creator": "Python Software Foundation",
+      "platform": "Python Documentation",
+      "locator": "Tutorial sections 1 to 4",
+      "topicIds": [
+        "T01"
+      ],
+      "selectionNote": "Official reference chosen because this lesson is practice-first and needs a precise language reference; video is not required.",
+      "purpose": "Use for Python syntax, functions, data structures, and a small runnable script.",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "verification": "Verified external official documentation page on 2026-12-02.",
+      "missingReason": null,
+      "friendlyNotice": null,
+      "nextAction": null,
+      "estimatedMinutes": 15
+    },
+    {
+      "resourceId": "R02",
+      "label": "Python json module",
+      "kind": "verified_external",
+      "availability": "available",
+      "access": "free",
+      "sourcePriority": "free_source",
+      "mediaType": "documentation",
+      "creator": "Python Software Foundation",
+      "platform": "Python Documentation",
+      "locator": "json module reference",
+      "topicIds": [
+        "T01",
+        "T02",
+        "T05"
+      ],
+      "selectionNote": "Official reference chosen for exact serialization and parsing behavior; video would be less useful than a searchable API reference.",
+      "purpose": "Use for structured input, output, and validation exercises.",
+      "url": "https://docs.python.org/3/library/json.html",
+      "verification": "Verified external official documentation page on 2026-12-02.",
+      "missingReason": null,
+      "friendlyNotice": null,
+      "nextAction": null,
+      "estimatedMinutes": 15
+    },
+    {
+      "resourceId": "R03",
+      "label": "Python urllib request",
+      "kind": "verified_external",
+      "availability": "available",
+      "access": "free",
+      "sourcePriority": "free_source",
+      "mediaType": "documentation",
+      "creator": "Python Software Foundation",
+      "platform": "Python Documentation",
+      "locator": "urllib.request reference",
+      "topicIds": [
+        "T02"
+      ],
+      "selectionNote": "Official API reference chosen for a small HTTP exercise; video is unnecessary for a narrow reference task.",
+      "purpose": "Use for understanding HTTP request boundaries and external-tool adapters.",
+      "url": "https://docs.python.org/3/library/urllib.request.html",
+      "verification": "Verified external official documentation page on 2026-12-02.",
+      "missingReason": null,
+      "friendlyNotice": null,
+      "nextAction": null,
+      "estimatedMinutes": 10
+    },
+    {
+      "resourceId": "R04",
+      "label": "Function calling",
+      "kind": "verified_external",
+      "availability": "available",
+      "access": "free",
+      "sourcePriority": "free_source",
+      "mediaType": "documentation",
+      "creator": "OpenAI",
+      "platform": "OpenAI API Documentation",
+      "locator": "Function calling guide",
+      "topicIds": [
+        "T03",
+        "T04"
+      ],
+      "selectionNote": "Official API reference chosen because tool schemas and call handling are implementation details that must be copied accurately; video is unsuitable as the primary reference.",
+      "purpose": "Use for defining tools, receiving tool calls, and returning tool results.",
+      "url": "https://developers.openai.com/api/docs/guides/function-calling",
+      "verification": "Verified external official documentation page on 2026-12-02.",
+      "missingReason": null,
+      "friendlyNotice": null,
+      "nextAction": null,
+      "estimatedMinutes": 20
+    },
+    {
+      "resourceId": "R05",
+      "label": "Tool use with Claude",
+      "kind": "verified_external",
+      "availability": "available",
+      "access": "free",
+      "sourcePriority": "free_source",
+      "mediaType": "documentation",
+      "creator": "Anthropic",
+      "platform": "Claude Platform Docs",
+      "locator": "Tool use overview and tutorial",
+      "topicIds": [
+        "T03"
+      ],
+      "selectionNote": "Official cross-provider reference chosen to reinforce framework-independent tool concepts; a video would obscure the request and response contract.",
+      "purpose": "Compare tool-use concepts across providers without coupling the mental model to one SDK.",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+      "verification": "Verified external official documentation page on 2026-12-02.",
+      "missingReason": null,
+      "friendlyNotice": null,
+      "nextAction": null,
+      "estimatedMinutes": 15
+    },
+    {
+      "resourceId": "R06",
+      "label": "Using tools",
+      "kind": "verified_external",
+      "availability": "available",
+      "access": "free",
+      "sourcePriority": "free_source",
+      "mediaType": "documentation",
+      "creator": "OpenAI",
+      "platform": "OpenAI API Documentation",
+      "locator": "Tools guide",
+      "topicIds": [
+        "T03",
+        "T04"
+      ],
+      "selectionNote": "Official reference chosen for tool selection and orchestration patterns; video is less reliable for exact capability boundaries.",
+      "purpose": "Use for tool routing and orchestration design.",
+      "url": "https://developers.openai.com/api/docs/guides/tools",
+      "verification": "Verified external official documentation page on 2026-12-02.",
+      "missingReason": null,
+      "friendlyNotice": null,
+      "nextAction": null,
+      "estimatedMinutes": 15
+    },
+    {
+      "resourceId": "R07",
+      "label": "Structured model outputs",
+      "kind": "verified_external",
+      "availability": "available",
+      "access": "free",
+      "sourcePriority": "free_source",
+      "mediaType": "documentation",
+      "creator": "OpenAI",
+      "platform": "OpenAI API Documentation",
+      "locator": "Structured outputs guide",
+      "topicIds": [
+        "T05"
+      ],
+      "selectionNote": "Official reference chosen because schema and validation syntax is exact; video is not used for a reference-heavy lesson.",
+      "purpose": "Use for response schemas, validation, and retry behavior.",
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
+      "verification": "Verified external official documentation page on 2026-12-02.",
+      "missingReason": null,
+      "friendlyNotice": null,
+      "nextAction": null,
+      "estimatedMinutes": 20
+    },
+    {
+      "resourceId": "R08",
+      "label": "Retrieval",
+      "kind": "verified_external",
+      "availability": "available",
+      "access": "free",
+      "sourcePriority": "free_source",
+      "mediaType": "documentation",
+      "creator": "OpenAI",
+      "platform": "OpenAI API Documentation",
+      "locator": "Retrieval guide",
+      "topicIds": [
+        "T06"
+      ],
+      "selectionNote": "Official reference chosen for retrieval concepts and implementation boundaries; video is not the primary source for a build-and-test lesson.",
+      "purpose": "Use for indexing, searching, grounding, and citing retrieved evidence.",
+      "url": "https://developers.openai.com/api/docs/guides/retrieval",
+      "verification": "Verified external official documentation page on 2026-12-02.",
+      "missingReason": null,
+      "friendlyNotice": null,
+      "nextAction": null,
+      "estimatedMinutes": 20
+    },
+    {
+      "resourceId": "R09",
+      "label": "LLM01 Prompt Injection",
+      "kind": "verified_external",
+      "availability": "available",
+      "access": "free",
+      "sourcePriority": "free_source",
+      "mediaType": "article",
+      "creator": "OWASP Gen AI Security Project",
+      "platform": "OWASP GenAI",
+      "locator": "LLM01:2025 Prompt Injection",
+      "topicIds": [
+        "T07"
+      ],
+      "selectionNote": "Security guidance is best learned from the primary project page rather than a short video; use it to build a threat model and test cases.",
+      "purpose": "Use for direct and indirect prompt injection examples and mitigation thinking.",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+      "verification": "Verified external official OWASP project page on 2026-12-02.",
+      "missingReason": null,
+      "friendlyNotice": null,
+      "nextAction": null,
+      "estimatedMinutes": 20
+    },
+    {
+      "resourceId": "R10",
+      "label": "OpenAI evals guide",
+      "kind": "verified_external",
+      "availability": "available",
+      "access": "free",
+      "sourcePriority": "free_source",
+      "mediaType": "documentation",
+      "creator": "OpenAI",
+      "platform": "OpenAI API Documentation",
+      "locator": "Evals guide",
+      "topicIds": [
+        "T08",
+        "T09",
+        "T10"
+      ],
+      "selectionNote": "Official evaluation guidance chosen because repeatable test design is more important than a general introductory video for this capstone stage.",
+      "purpose": "Use for evaluation cases, graders, and reporting repeatable results.",
+      "url": "https://developers.openai.com/api/docs/guides/evals",
+      "verification": "Verified external official documentation page on 2026-12-02.",
+      "missingReason": null,
+      "friendlyNotice": null,
+      "nextAction": null,
+      "estimatedMinutes": 20
+    }
+  ],
+  "resourceCoverage": {
+    "status": "complete",
+    "uncoveredTopicIds": [],
+    "message": "Every scheduled session has a verified, free primary study material.",
+    "nextAction": "Use the linked reference for the scheduled objective and record inaccessible sources in the tracker."
+  },
+  "progress": [
+    {
+      "progressId": "PR01",
+      "sessionId": "S01",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR02",
+      "sessionId": "S02",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR03",
+      "sessionId": "S03",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR04",
+      "sessionId": "S04",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR05",
+      "sessionId": "S05",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR06",
+      "sessionId": "S06",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR07",
+      "sessionId": "S07",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR08",
+      "sessionId": "S08",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR09",
+      "sessionId": "S09",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR10",
+      "sessionId": "S10",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR11",
+      "sessionId": "S11",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR12",
+      "sessionId": "S12",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR13",
+      "sessionId": "S13",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR14",
+      "sessionId": "S14",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR15",
+      "sessionId": "S15",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR16",
+      "sessionId": "S16",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR17",
+      "sessionId": "S17",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR18",
+      "sessionId": "S18",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR19",
+      "sessionId": "S19",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    },
+    {
+      "progressId": "PR20",
+      "sessionId": "S20",
+      "status": "planned",
+      "masteryStatus": "not_started",
+      "actualMinutes": null,
+      "selectedVariant": null,
+      "evidence": "",
+      "recordedDate": null
+    }
+  ],
+  "revisionHistory": [
+    {
+      "revision": 1,
+      "date": "2026-12-02",
+      "summary": "Generated one-month AI agents plan with 20 sessions, verified primary materials, milestone evidence, and editable progress tracking."
+    }
+  ],
+  "feasibilityWarnings": [
+    "This plan targets a functional prototype and strong foundations. It does not cover model training, production deployment, distributed multi-agent systems, or advanced security engineering.",
+    "Each 90-minute session already includes review and recovery time. The structured validator may report 1,800 planned session minutes versus 1,530 net minutes; do not add extra time."
+  ],
+  "scopeExclusions": [
+    "Fine-tuning or training models",
+    "Production cloud deployment and operations",
+    "Advanced vector database internals",
+    "Formal security certification",
+    "Autonomous monitoring or calendar scheduling"
+  ]
+}
